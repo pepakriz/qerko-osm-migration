@@ -7,17 +7,23 @@ OSM API communication is implemented through `osm-api` (`osmlab/osm-api-js`).
 
 ## Rules
 
-1. If `matchedRule1` (`description="3rd party app Qerko required for bitcoin payment"` and `currency:XBT=yes`), remove:
-   - `currency:XBT`
-   - `description`
-2. If `matchedRule1` or `matchedRule2` (`payment:lightning:companion_app_url="https://www.qerko.com"` and `payment:lightning:requires_companion_app=yes`, together with `currency:XBT=yes`), also remove:
-   - `payment:lightning:companion_app_url`
-   - `payment:lightning:requires_companion_app`
-   - `payment:lightning_contactless`
-   - `payment:lightning`
+Node is modified only when `currency:XBT=yes` and at least one rule matches:
 
-`currency:XBT` is removed only when the tag is actually present on the object.
-If `cooperating=1` for the node in the input CSV, the script also sets `payment:qerko=yes`.
+- `matchedRule1`: `description="3rd party app Qerko required for bitcoin payment"`
+- `matchedRule2`: `payment:lightning:companion_app_url="https://www.qerko.com"` and `payment:lightning:requires_companion_app="yes"`
+
+When a node is modified, the script always removes:
+
+- `currency:XBT`
+- `payment:lightning:companion_app_url`
+- `payment:lightning:requires_companion_app`
+- `payment:lightning_contactless`
+- `payment:lightning`
+
+Additional behavior:
+
+- If `matchedRule1`, it also removes `description`.
+- If `cooperating=1` in the input CSV, it sets `payment:qerko=yes`.
 
 ## Installation
 
